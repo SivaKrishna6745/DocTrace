@@ -52,5 +52,5 @@ export async function POST(req: Request) {
 		maxRetries: 3,
 	})
 
-	return createUIMessageStreamResponse({ stream: toUIMessageStream({ stream: result.stream, messageMetadata: ({ part }) => part.type === 'finish' ? sources : 'undefined' }) })
+	return createUIMessageStreamResponse({ stream: toUIMessageStream({ stream: result.stream, messageMetadata: ({ part }) => part.type === 'finish' ? { sources } : undefined }) })
 }
