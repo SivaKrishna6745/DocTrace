@@ -1,8 +1,7 @@
 import { supabaseAdmin } from '@/app/lib/supabase';
+import { DocMatch } from '@/app/types';
 import { google } from '@ai-sdk/google';
 import { convertToModelMessages, createUIMessageStreamResponse, embed, streamText, toUIMessageStream } from 'ai'
-
-type DocMatch = { id: number; content: string; metadata?: { title?: string; chunkIndex?: number }; similarity?: number }
 
 type Part = { type: string; text?: string }
 
