@@ -85,7 +85,7 @@ const AddDocumentModal = () => {
 							></textarea>
 							<button
 								onClick={handleUpload}
-								className="cursor-pointer px-5 py-2 rounded-md bg-blue-500/40 border border-blue-400/80 hover:bg-blue-500/60"
+								className="cursor-pointer px-5 py-2 rounded-md bg-blue-500/40 border border-blue-400/80 hover:bg-blue-500/60 disabled:opacity-40 disabled:cursor-not-allowed"
 								disabled={isLoading || !title.trim() || !content.trim()}
 							>
 								{isLoading ? 'Uploading...' : 'Upload'}
