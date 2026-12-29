@@ -1,31 +1,48 @@
 import { supabaseAdmin } from '@/app/lib/supabase';
 import { DocMatch } from '@/app/types';
 import { google } from '@ai-sdk/google';
-import { convertToModelMessages, createUIMessageStreamResponse, embed, streamText, toUIMessageStream } from 'ai'
+import {
+	convertToModelMessages,
+	createUIMessageStreamResponse,
+	embed,
+	streamText,
+	toUIMessageStream,
+} from 'ai';
 
-type Part = { type: string; text?: string }
+type Part = { type: string; text?: string };
 
 export async function POST(req: Request) {
 	const { messages } = await req.json();
 
 	const lastMessage = messages[messages.length - 1];
-	const lastMessageText = lastMessage.parts.filter((part: Part) => part.type === 'text').map((p: Part) => p.text).join('');
+	const lastMessageText = lastMessage.parts
+		.filter((part: Part) => part.type === 'text')
+		.map((p: Part) => p.text)
+		.join('');
 
 	const { embedding } = await embed({
 		model: google.embedding('gemini-embedding-001'),
 		value: lastMessageText,
-		providerOptions: { google: { outputDimensionality: 768 }}
+		providerOptions: { google: { outputDimensionality: 768 } },
 	});
 
 	const { data: matches, error } = await supabaseAdmin.rpc('match_documents', {
 		query_embedding: embedding,
-		match_threshold: 0.5,
-		match_count: 5
+		match_threshold: 0.35,
+		match_count: 5,
 	});
 	if (error) throw new Error(error?.message);
 
 	const sources: DocMatch[] = matches ?? [];
-	const contextBlock = sources.length === 0 ? 'No relevant excerpts found.' :  sources.map((doc, index) => `Source [${index + 1}] (${doc.metadata?.title || 'Document'}):\n${doc.content}`).join('\n\n---\n\n')
+	const contextBlock =
+		sources.length === 0
+			? 'No relevant excerpts found.'
+			: sources
+					.map(
+						(doc, index) =>
+							`Source [${index + 1}] (${doc.metadata?.title || 'Document'}):\n${doc.content}`,
+					)
+					.join('\n\n---\n\n');
 
 	const result = streamText({
 		model: google('gemini-3.5-flash-lite'),
@@ -49,7 +66,13 @@ export async function POST(req: Request) {
 			`,
 		messages: await convertToModelMessages(messages),
 		maxRetries: 3,
-	})
+	});
 
-	return createUIMessageStreamResponse({ stream: toUIMessageStream({ stream: result.stream, messageMetadata: ({ part }) => part.type === 'finish' ? { sources } : undefined }) })
+	return createUIMessageStreamResponse({
+		stream: toUIMessageStream({
+			stream: result.stream,
+			messageMetadata: ({ part }) =>
+				part.type === 'finish' ? { sources } : undefined,
+		}),
+	});
 }
