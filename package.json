@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@ai-sdk/google": "^4.0.139",
+    "@ai-sdk/react": "^4.0.210",
     "@supabase/supabase-js": "^2.120.0",
     "ai": "^7.1.5",
     "lucide-react": "^1.91.0",

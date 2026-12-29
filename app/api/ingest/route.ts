@@ -2,7 +2,7 @@ import { embedMany } from 'ai';
 import { google } from '@ai-sdk/google';
 import { supabaseAdmin } from '@/app/lib/supabase';
 
-export async function POST(req: Request, ) {
+export async function POST(req: Request) {
 	try {
 		const { title, content } = await req.json();
 		if (!title?.trim() || !content?.trim()) return Response.json({ message: 'title or content is missing' }, { status: 400 });
