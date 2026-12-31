@@ -10,20 +10,22 @@ interface SourceInspectorProps {
 const SourceInspector = ({ source, onClose }: SourceInspectorProps) => {
 	return (
 		<aside className="flex flex-col gap-3">
-			{/* {activeSource?.content} */}
-			<div className="flex items-center justify-between gap-2">
-				<h2 className="text-2xl font-semibold">
-					{source?.metadata?.title || 'Document'}
-				</h2>
-				<button onClick={onClose} aria-label="Close Modal">
-					<X
-						className="border-2 border-gray-200 rounded-full hover:bg-gray-400/40 cursor-pointer p-1 shrink-0"
-						size={28}
-					/>
-				</button>
+			<div className="sticky top-0 z-10 flex flex-col gap-3 bg-slate-900/95 pb-3">
+				<div className="flex items-center justify-between gap-2">
+					<h2 className="min-w-0 wrap-break-word text-lg font-semibold text-white">
+						{source.metadata?.title || 'Untitled source'}
+					</h2>
+					<button
+						onClick={onClose}
+						aria-label="Close Source Inspector"
+						className="shrink-0 cursor-pointer rounded-lg p-2 text-slate-400 transition-colors hover:bg-slate-700 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-400"
+					>
+						<X size={20} />
+					</button>
+				</div>
+				<div className="w-fit rounded-full border border-green-500/20 bg-green-500/10 px-3 py-1 text-xs font-medium text-green-400">{`${Math.round((source.similarity ?? 0) * 100)}% match`}</div>
 			</div>
-			<div className="bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-xs px-2 py-0.5 rounded-full w-fit">{`${Math.round((source.similarity ?? 0) * 100)}% match`}</div>
-			<div className="text-sm text-slate-300 leading-relaxed whitespace-pre-wrap">
+			<div className="text-sm leading-7 text-slate-300 whitespace-pre-wrap wrap-break-word">
 				{source?.content}
 			</div>
 		</aside>
