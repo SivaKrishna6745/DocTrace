@@ -8,6 +8,7 @@ import {
 	streamText,
 	toUIMessageStream,
 } from 'ai';
+import { NextResponse } from 'next/server';
 
 type Part = { type: string; text?: string };
 
@@ -48,7 +49,10 @@ export async function POST(req: Request) {
 
 	const sources: DocMatch[] = matches ?? [];
 	if (sources.length === 0) {
-		return 'No relevant excerpts found.';
+		return NextResponse.json(
+			{ message: 'No relevant excerpts found.', excerpts: [] },
+			{ status: 200 },
+		);
 	}
 	const contextBlock = sources
 		.map(
