@@ -20,12 +20,20 @@ import WorkspaceDashboard from './components/WorkspaceDashboard';
 
 export default function Home() {
 	const [input, setInput] = useState('');
-	const { messages, sendMessage, status, error, regenerate } = useChat();
+	const { messages, setMessages, sendMessage, status, error, regenerate } =
+		useChat();
 	const [workspaceId, setWorkspaceId] = useState<string | null>(null);
 	const [enteredId, setEnteredId] = useState<string>('');
 	const [activeSource, setActiveSource] = useState<DocMatch | null>(null);
 	const [isModalOpen, setIsModalOpen] = useState(false);
+	const [refreshKey, setRefreshKey] = useState(0);
 	const bottomRef = useRef<HTMLDivElement>(null);
+
+	const handleBrandClick = () => {
+		setMessages([]);
+		setActiveSource(null);
+		setInput('');
+	};
 
 	useEffect(() => {
 		const savedId = localStorage.getItem('doctrace-workspace-id');
@@ -65,11 +73,16 @@ export default function Home() {
 			<header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-slate-800 px-4 py-3 sm:px-8 lg:px-20">
 				<div className="flex w-full items-center justify-between gap-3 pb-3 border-b border-slate-700 lg:pb-0 lg:border-0">
 					{/* Brand */}
-					<div className="shrink-0">
-						<h1 className="font-mono text-3xl font-bold uppercase tracking-wide text-white">
+					<h1 className="font-mono text-3xl font-bold uppercase tracking-wide text-white">
+						<button
+							type="button"
+							aria-label="Go to Doctrace home"
+							className="shrink-0 cursor-pointer hover:opacity-80 transition-all duration-200"
+							onClick={handleBrandClick}
+						>
 							DOCTRACE
-						</h1>
-					</div>
+						</button>
+					</h1>
 					{/* Add Source */}
 					<button
 						onClick={() => setIsModalOpen(true)}
@@ -102,6 +115,7 @@ export default function Home() {
 					workspaceId={workspaceId}
 					setWorkspaceId={setWorkspaceId}
 					onClose={() => setIsModalOpen(false)}
+					setRefreshKey={() => setRefreshKey((prev) => prev + 1)}
 				/>
 			</header>
 			{/* <div className="h-0.5 w-full bg-gray-200 mt-2"></div> */}
@@ -158,6 +172,7 @@ export default function Home() {
 									workspaceId={workspaceId}
 									setWorkspaceId={() => setWorkspaceId(workspaceId)}
 									onClose={() => setIsModalOpen(false)}
+									setRefreshKey={() => setRefreshKey((prev) => prev + 1)}
 								/>
 								<div className="bg-green-700/30 text-green-500 px-3 py-1 font-semibold rounded-full text-xs tracking-wide mt-4">
 									Free to use · No account required
@@ -213,7 +228,10 @@ export default function Home() {
 								Ask questions about your sources and get answers backed by
 								verifiable citations.
 							</p>
-							<WorkspaceDashboard />
+							<WorkspaceDashboard
+								workspaceId={workspaceId}
+								refreshKey={refreshKey}
+							/>
 						</div>
 					)}
 

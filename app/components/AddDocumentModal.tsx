@@ -9,6 +9,7 @@ interface AddDocumentModalProps {
 	workspaceId: string | null;
 	setWorkspaceId: (id: string | null) => void;
 	onClose: () => void;
+	setRefreshKey?: () => void;
 }
 
 const AddDocumentModal = ({
@@ -16,6 +17,7 @@ const AddDocumentModal = ({
 	workspaceId,
 	setWorkspaceId,
 	onClose,
+	setRefreshKey,
 }: AddDocumentModalProps) => {
 	const [title, setTitle] = useState('');
 	const [content, setContent] = useState('');
@@ -88,6 +90,7 @@ const AddDocumentModal = ({
 			setTitle('');
 			setContent('');
 			setIsLoading(false);
+			setRefreshKey?.();
 
 			// wait for some time before closing the modal
 			await new Promise((resolve) => setTimeout(resolve, 1200));
